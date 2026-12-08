@@ -1,0 +1,4 @@
+*.o
+scheduler-simulator/simul
+threads/philosophes
+threads/painters
