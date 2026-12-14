@@ -1,36 +1,32 @@
-# Operating Systems in C – Scheduler Simulator & Thread Synchronization
+# OS scheduler and threads in C
 
-Two operating-systems projects in C, from the Systems course of the 3rd year Computer Science degree (Licence 3), Aix-Marseille University.
+Two small operating-systems projects in C from the systems course of my third year at Aix-Marseille University.
 
-## 1. Mini OS kernel on a simulated CPU (`scheduler-simulator/`)
+## A mini kernel on a simulated CPU
 
-A small simulated CPU runs programs written in a toy assembly language. I wrote the **kernel** in `systeme.c`:
+`scheduler-simulator/` contains a simulated CPU that runs programs written in a toy assembly language. The course gave us the CPU emulator (`cpu.c`), the assembler (`asm.c`) and the main loop (`simul.c`). My part is the kernel in `systeme.c`:
 
-- a **thread table** (up to 20 threads) with the states `READY`, `SLEEP`, `GETCHAR`;
-- a **preemptive round-robin scheduler**, driven by clock interrupts;
-- **system calls**: `exit`, `puti` / `putc` (output), `new_thread`, `sleep`, `getchar`;
-- **keyboard interrupt** handling, which wakes up the threads waiting for a character;
-- timed wake-up of sleeping threads.
-
-The CPU emulator (`cpu.c`), the assembler (`asm.c`) and the `main` loop (`simul.c`) were provided by the course.
+- a thread table with up to 20 threads, each `READY`, `SLEEP` or waiting on `GETCHAR`
+- a preemptive round-robin scheduler, driven by clock interrupts
+- the system calls `exit`, `puti`, `putc`, `new_thread`, `sleep` and `getchar`
+- keyboard interrupts, which wake up the threads waiting for a key
+- waking sleeping threads when their time is up
 
 ```bash
 cd scheduler-simulator
 make
-./simul        # runs prog1.asm: counts, reads a key, sleeps 4 s, exits
+./simul        # runs prog1.asm: counts, reads a key, sleeps 4 s, then exits
 ```
 
-## 2. Thread synchronization with pthreads (`threads/`)
+## Thread synchronisation with pthreads
 
-- **`philosophes.c`**: the classic *dining philosophers* problem, solved with a mutex and a condition variable. A philosopher eats only when both neighbours are thinking, so there is no deadlock.
-- **`PTHREAD_MUTEX.c`**: red and blue *painters* (threads) that have to alternate colors, synchronized with a mutex and `pthread_cond_wait` / `broadcast`.
+`threads/` has two exercises:
+
+- `philosophes.c` is the dining philosophers problem, solved with one mutex and a condition variable. A philosopher only starts eating when both neighbours are thinking, so nobody deadlocks.
+- `PTHREAD_MUTEX.c` has red and blue painter threads that must take turns, synchronised with a mutex, `pthread_cond_wait` and `pthread_cond_broadcast`.
 
 ```bash
 cd threads
 gcc -Wall -pthread philosophes.c -o philosophes && ./philosophes
 gcc -Wall -pthread PTHREAD_MUTEX.c -o painters && ./painters
 ```
-
-## Skills
-
-Interrupts and system calls, process scheduling, POSIX threads, mutexes, condition variables, preventing deadlocks.
